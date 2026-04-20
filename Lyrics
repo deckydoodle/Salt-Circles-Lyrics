@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Lyrics Display</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: black;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-height: 100vh;
+    }
+
+    #songTitle { font-size: 2rem; margin-top: 20px; opacity: 0.9; }
+    #tuning { font-size: 1.1rem; margin-bottom: 20px; opacity: 0.6; }
+
+    #lyrics {
+      font-size: 2.5rem;
+      max-width: 800px;
+      line-height: 1.5;
+      padding-bottom: 100px;
+      white-space: normal;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    button { padding: 10px 20px; font-size: 1rem; margin: 5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="songTitle"></div>
+  <div id="tuning"></div>
+  <div id="lyrics"></div>
+
+  <div class="controls">
+    <button onclick="prevSong()">Prev Song</button>
+    <button onclick="nextSong()">Next Song</button>
+  </div>
+
+  <script>
+    const songs = [
+      { title: "Occasion", tuning: "E A D G B E", lyrics: ["If I cry in front of you","I will tear myself to shreds","If I do what I want to do","I deserve a punch on the head","That’s how I used to think","I should like myself instead","But I’m terrified","There’s nothing here to like","Because it’s true, isn’t it?","I’m waiting for you to tell me","That it's true, isn't it?","Please don’t say it’s true","I need you","On this occasion","On","On this occasion","I have been staging","I’ll be presenting","You with a blessing","And a story or two"]},
+      { title: "Lies are Ghosts", tuning: null, lyrics: ["Did the little ghost", "Whisper in your ear", "What did she say", "Mark my words in angel’s breath", "Living hurts but loving makes it hurt less", "On the forest trail, where we thought we were lost", "We did avail our spirits even at the cost of", "My lies, I had been meaning to leave them behind", "Anyways", "Button up your coat and tie around your scarf", "Gather in the snow and tear the world apart", "Not so smart, or very brave", "But I’ll walk out on a limb when there’s a friend to save.", "On the forest trail, we lied", "So I won’t hide from a little light", "The light I shine bounces back", "I will attack all the little lies", "And break inside walls you hide behind", "Hide all yourself in a little box", "But I’m a fox, I’ll sniff you out", "But hey, don’t pout like your life is on the line", "I’m on your side, and you’re on mine", "On the forest trail, where we thought we were lost", "We did avail our spirits even at the cost of your lies", "I had been meaning to leave them behind anyways", "I’m never good at goodbyes"]},
+      { title: "Will Bender", tuning: null, lyrics: ["Swing between the leaf-locked limbs", "Start your journey on a whim", "Make peace with the bones you own", "Fell the wizard from his throne", "Meet a mother and her lover", "Telling tales to one another", "Laughing ‘till the smile is spent", "Walk towards where your will is bent", "Will Bender, bender, bender", "Will Bender, bender, bender", "Will Bender, bender, bender", "Will Bender, bender, bender", "Will", "In between each rock and stone", "Hides a smell I used to own", "Gave it up for freedom now", "Freedom to undo your vow", "Will Bender, bender, bender", "Will Bender, bender, bender", "Will Bender, bender, bender", "Will Bender, bender, bender", "Will", "Well, you’ve bent me out of shape", "And I don’t know how to say", "That I don’t bend, I break", "Will Bender, bender, bender", "Will Bender, bender, bender", "Will Bender, bender, bender", "Will Bender, bender, bender", "Will"]},
+      { title: "Tide Skimmer", tuning: null, lyrics: ["She raises her sunglasses", "Eyebrows arched a mile", "I’m racing towards the tide", "Can you match my stride", "I’m running", "I’m running far away", "Will you go or stay?", "I’m running", "I’m running far away", "Until the light of day", "Into night", "Am I wrong, am I right", "Am I anything at all", "She raises her sunglasses", "And follows me down the tide"]},
+      { title: "Johnnie-O", tuning: null, lyrics: ["So this is who I look up to", "His forest green, his ocean blue", "He’s always thinking of others", "Put you before him, never him before you", "Will I ever get to show him", "Just how very well I know him", "One day I’ll surely outgrow him", "But his heart just can’t be outgrown", "We’re playing frisbee on the beach", "There’s not a single throw he can’t reach", "And not a single thing he can’t teach", "He knows to practice what he preaches", "He’ll make you feel as sweet as peaches", "And you can’ t have a celebration", "If he’s not at the party", "He knows how to turn a bad day", "Into one you won’t forget", "I forget to send him phone calls", "It’s one of my great regrets", "He could spin a tale for hours, shoot a golf ball while it showers", "I’d swear he’s got superpowers, and his name is Johnnie-O", "We’re playing frisbee on the beach", "There’s not a single throw he can’t reach", "And not a single thing he can’t teach", "He knows to practice what he preaches", "He’ll make you feel as sweet as peaches", "And you can’ t have a celebration", "If he’s not at the party"]},
+      { title: "Freckles", tuning: null, lyrics: ["Echoes calling me home", "And the voice is families", "Freckles all on your skin", "Constellations, celebrations", "Worries delayed for a day turn to hurries", "Don’t think so fast", "Flurries of snow on the ground so we shiver", "Snuggle and snooze", "The truth is I’m pretty scared", "But you’ve left me well prepared", "I love you so, more than words can say", "And even at my lowest", "The only thing I know is you", "Fire burning so brightly within you", "In your hair too", "Bookmarks, I wish I had bookmarks", "To go back to moments with you", "The truth is I’m pretty scared", "But you’ve left me well prepared", "I love you so, more than words can say", "And even at my lowest", "The only thing I know is you"]},
+      { title: "Spiral Trap", tuning: "E A D E B E", lyrics: ["I float madly around", "You follow", "Caught in the spiral trap", "Don’t know where I’ll end up", "But if I’ve got any luck", "This time’s different", "Caught in the spiral trap", "Don’t know where I’ll end up", "Ashes falling in my eyes I start to cry", "I was bluffing", "I thought I knew everything", "But I didn’t know your fire", "The grass recedes to reveal the real pyre", "Throw another log in", "And singe the invitation", "Recant the incantation", "The true divine lies in divination", "Caught in the spiral trap", "Don’t know where I’ll end up", "But if I’ve got any luck", "This time’s different", "Caught in the spiral trap", "Don’t know where I’ll end up", "Ashes falling in my eyes I start to cry", "This is surreal", "Where does the world I know become the one I dream", "If we’re circling", "Then what’s the point of naming all the trails we map", "Spiral trap"]},
+      { title: "Fold Me Over", tuning: "E A C# E B E", lyrics: ["I let it loose", "The thing between my lips", "And now I’m an eclipse", "Some words you can’t take back", "I hear a grind", "A crying in the pine", "I know it isn’t mine", "Some pain has to be shared", "I’m sorry if I’m stepping on your toes", "But if that’s what it will take", "To make you feel I will", "They come in three", "The dancers on their knees", "They’re asking you to breathe", "Do you have what it will take?", "I think you do", "But I don’t think you think you do", "So when you could you don’t", "Fear is paralysis", "I’m sorry if I’m stepping on your toes", "But if that’s what it will take", "To make you feel I will", "Frosty air and snowflakes fall on your head", "You can shake them off, if you want to", "Though you are the lock, I can hold the keys if you ask me to", "Will you ask me to?"]},
+      { title: "Farmer’s Bridge", tuning: "E G# C# E B D#", lyrics: ["The farmer he knows to kick up his toes", "His hat on his nose, his carrots they grow", "Don’t let him cut loose, he’s coming for you", "He’s wielding a scythe, and holding it tight", "Weathervane rattles loose", "Slides along the barn house roof", "Fields of green endlessly", "He works his wage so he is free", "Soon he’ll know how it goes", "It goes like this", "Fate tries to", "Loosen the balls and chains", "That hold our feet to the ground", "But when we fall asleep", "Fear drags us down, down, down", "In between the turtle shell cracks", "That I can see on your back", "There’s wisdom and power", "So burn the world and grow from the ash"]},
+      { title: "Lowdown", tuning: "E G D F# B D", lyrics: ["We have matching hands and join our fingers in the sand", "We don’t ask for answers, but we find them on the land", "Deep roots grow fast, understand the deep past", "Way down, down deep", "Maybe there you’ll find me", "Low down", "Somewhere off in the night", "She’ll be riding passenger side", "Give me your lowdown", "Don’t give me the runaround", "The water bends, it never ends", "So drink it in", "The water bends, it never ends", "So drink it in", "Somewhere off in the night", "She’ll be riding passenger side", "Give me your lowdown", "Don’t give me the runaround"]},
+      { title: "Big Letters", tuning: null, lyrics: ["I’m full of hoping I’m open to coping", "You might catch a little fright but you’ll be alright", "I couldn’t catch up to you, so I flew", "I’ll never run out of hoping for you", "I kiss your name", "It’s written in big letters on a blank page", "I’m just a songbird chirping", "Darling open my cage", "I can’t let go", "You’re too good, forget it", "We don’t need to plan out our lives", "So don’t sweat it", "As long as I’ve got you from now ‘till the moon", "The wind blowing waves in your hair like a dune", "I taste your voice", "It cuts to my bone and silences the white noise", "I’m just a clockface you’re turning back time", "Honey it’s a good choice", "I couldn’t catch up to you, so I flew", "I’ll never run out of hoping for you."]},
+      { title: "Snowfall", tuning: "E G D# F# B C#", lyrics: ["Red barn, white fence", "Full moon, white dress", "One night, one dance", "I can’t help but give myself to you", "I know it’s shallow", "Isn’t it all you wanted?", "Someone when everything is getting haunted", "Isn’t there fate to fight for", "Listen to the falling leaves on the winter trees", "If I chip away at your shell", "Will you run and hide", "Work until the day’s done", "Can I give you a piece of my mind", "Penny for your thoughts", "But you can have me all for free", "My love don’t fall", "In fact it rises up to you", "I know it’s shallow", "Isn’t it all you wanted?", "Someone when everything is getting haunted", "Isn’t there fate to fight for", "Like you, I’ll fight for you"]},
+      { title: "The Hunt", tuning: null, lyrics: ["Icicle snake adorned with the skin he’s torn", "Baubles rattle and shake from the stake he’s sworn", "Cataclysmic accost when his word was lost", "Shiver, slither, betray, thistle in the fray", "And when you go I wish you wont", "I could stay up with you all night", "And when you go I whisper don’t", "When I’m with you, it all feels alright", "Could you ever turn and face me", "Spittle on your maw puddles under paw", "The only place it’s ever snowed that", "Wasn’t home is long gone", "Keeping claws in deposit so I might could try them on", "Like you haven’t always dreamed to chase me", "Keeping pace making sure you don’t fall behind", "Every step, every moment, every breath aligned", "Silver serpent constrict on the heart you’ve picked", "Sickle, skewer the thought, fickle creatures fought", "On the bridge of your life choosing left and right", "But serpent where will you go when you’re alone in snow", "We’re chasing tails, you’re telling me", "We’re yin and yang, and I agree", "You run away, I turn and flee", "I could stay up with you all night", "Could you ever turn and face me", "Spittle on your maw puddles under paw", "The only place it’s ever snowed that", "Wasn’t home is long gone", "Keeping claws in deposit so I might could try them on", "Like you haven’t always dreamed to chase me", "Keeping pace making sure you don’t fall behind", "Every step, every moment, every breath aligned"]},
+      { title: "October", tuning: "C A D G A C", lyrics: ["I was born on Halloween", "I was born in a costume", "Do you know what that does to you", "Ever since I was a teen", "I’ve been trying so hard not to live another person’s life", "Have I been doing it alright", "Sticks, stones", "Your words might knock me over", "But I’m still October", "I fight my past", "Until I’m dismembered but I still remember", "We’ll make it to December", "When I give it my all", "I am not what’s left", "A masquerade on a Ferris wheel", "An petty little grudge and debt", "Orange turns to brown", "I collect my crown", "From the pieces of me", "My reflections have left on the ground", "Sticks, stones", "Your words might knock me over", "But I’m still October", "I fight my past", "Until I’m dismembered but I still remember", "Sticks, stones", "Your words might knock me over", "But I’m still October", "I fight my past", "Until I’m dismembered but I still remember", "We’ll make it through December"]},
+      { title: "Jealousy", tuning: "D A C G A E", lyrics: ["Jealousy taints me", "I want to be you", "I’m singing faintly", "The only way out is through", "Anything that I can do, you can do too", "You can do it twice as fast, how about that", "Grow in tomorrow", "Sleep with your sorrow", "I’m yours to borrow", "But I’m mine to keep", "Anything that I can do, you can do too", "You can do it twice as fast, how about that", "Take it as a challenge now, we’re the same kind", "Won’t let thoughts that do me bad put me in a bind"]},
+      { title: "Froggy-Woggy", tuning: null, lyrics: ["Tadpole turns to froggy-woggy on the soggy leaves", "Mary makes sure to kiss Harry right before she leaves", "When you can try again you will", "My friend don’t worry so much, chill", "Tadpole turns to froggy-woggy on the soggy leaves", "Harry loves Mary more every single time she breathes", "Way down over the hill you’ll see", "Remnants of where Harry and Mary would be", "She would lay there and tell him all of her regrets", "He would catch a couple fish for dinner put them into nets", "Mary’s got a baby she’s gonna carry to term", "He came out wet and wriggling like a stinking worm", "Or a tadpole", "But soon he’ll grow of this I know", "At first, especially, it will be slow", "Mary worries that the other boys won’t think he fits in", "Harry wonders if he’ll have a good head on his chin", "Luckily, he seems to be taking most things in stride", "But it’s exceptionally easy to be wounding his pride", "Tadpole turns to froggy-woggy on the soggy leaves", "Harry and Mary make sure to kiss tadpole before he leaves"]}
+    ];
+
+    let songIndex = 0;
+
+    function getTuning(index) {
+      for (let i = index; i >= 0; i--) {
+        if (songs[i].tuning) return songs[i].tuning;
+      }
+      return "";
+    }
+
+    function updateDisplay() {
+      const song = songs[songIndex];
+      document.getElementById('songTitle').innerText = song.title;
+      document.getElementById('tuning').innerText = "Tuning: " + getTuning(songIndex);
+      document.getElementById('lyrics').innerHTML = song.lyrics.join("<br><br>");
+      window.scrollTo(0, 0);
+    }
+
+    function nextSong() {
+      if (songIndex < songs.length - 1) { songIndex++; updateDisplay(); }
+    }
+
+    function prevSong() {
+      if (songIndex > 0) { songIndex--; updateDisplay(); }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') nextSong();
+      if (e.key === 'ArrowDown') prevSong();
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
